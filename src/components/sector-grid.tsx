@@ -8,6 +8,7 @@ import { BONUSES } from '@/game/config/bonuses';
 import { formatDuration, getSlowestUnitSpeed, getTravelDurationMs, sectorName } from '@/game/math/formulas';
 import type { SectorOutpost } from '@/lib/game/queries';
 import { Countdown } from './countdown';
+import { Alert, Badge, Card, EmptyState, btn, cx, input, label as labelCls, link } from './ui';
 
 export interface TroopMovement {
   id: number;
@@ -35,11 +36,13 @@ function outpostKind(o: SectorOutpost) {
 }
 
 const KIND_STYLE: Record<string, string> = {
-  own: 'bg-sky-500 hover:bg-sky-400',
-  rival: 'bg-rose-600 hover:bg-rose-500',
-  abandoned: 'bg-slate-500 hover:bg-slate-400',
-  anomaly: 'bg-violet-500 hover:bg-violet-400',
+  own: 'bg-indigo-500 hover:bg-indigo-400',
+  rival: 'bg-red-500 hover:bg-red-400',
+  abandoned: 'bg-gray-500 hover:bg-gray-400',
+  anomaly: 'bg-purple-500 hover:bg-purple-400',
 };
+
+const KIND_TONE = { own: 'indigo', rival: 'red', abandoned: 'gray', anomaly: 'purple' } as const;
 
 const KIND_LABEL: Record<string, string> = {
   own: 'Your outpost',
@@ -81,19 +84,38 @@ export function SectorGrid({
   const nav = (dx: number, dy: number) => `/sector?x=${center.x + dx}&y=${center.y + dy}`;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 py-6 lg:flex-row">
-      <div className="flex flex-col items-center gap-2">
-        <div className="flex items-center gap-3 font-mono text-sm text-slate-400">
-          <Link href={nav(-step, 0)} className="hover:text-white">◀</Link>
-          <Link href={nav(0, -step)} className="hover:text-white">▲</Link>
-          <span>
-            {center.x}|{center.y} · {sectorName(center.x, center.y)}
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:flex-row lg:px-8">
+      <div className="flex flex-col items-center gap-4">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl/7 font-bold text-white sm:tracking-tight">Sector {sectorName(center.x, center.y)}</h1>
+            <p className="mt-1 font-mono text-sm text-gray-400">
+              Centered on {center.x}|{center.y}
+            </p>
+          </div>
+          <span className="isolate inline-flex rounded-md shadow-xs">
+            {[
+              { href: nav(-step, 0), label: 'West', glyph: '◀', cls: 'rounded-l-md' },
+              { href: nav(0, -step), label: 'North', glyph: '▲', cls: '-ml-px' },
+              { href: nav(0, step), label: 'South', glyph: '▼', cls: '-ml-px' },
+              { href: nav(step, 0), label: 'East', glyph: '▶', cls: '-ml-px rounded-r-md' },
+            ].map((n) => (
+              <Link
+                key={n.label}
+                href={n.href}
+                aria-label={`Pan ${n.label}`}
+                className={cx(
+                  'relative inline-flex items-center bg-white/10 px-3 py-2 text-sm text-gray-300 inset-ring inset-ring-gray-700 hover:bg-white/20 hover:text-white focus:z-10',
+                  n.cls
+                )}
+              >
+                {n.glyph}
+              </Link>
+            ))}
           </span>
-          <Link href={nav(0, step)} className="hover:text-white">▼</Link>
-          <Link href={nav(step, 0)} className="hover:text-white">▶</Link>
         </div>
         <div
-          className="grid gap-px border border-slate-800 bg-slate-900"
+          className="grid gap-px overflow-hidden rounded-lg bg-white/5 outline -outline-offset-1 outline-white/10"
           style={{ gridTemplateColumns: `repeat(${xs.length}, minmax(0, 1fr))` }}
         >
           {ys.map((y) =>
@@ -108,55 +130,73 @@ export function SectorGrid({
                     setSelected(o ?? null);
                     setDeployOpen(false);
                   }}
-                  className={`relative h-5 w-5 sm:h-6 sm:w-6 ${o ? KIND_STYLE[outpostKind(o)] : 'bg-slate-950 hover:bg-slate-800'} ${
-                    isSelected ? 'ring-2 ring-white' : ''
+                  className={`relative h-5 w-5 sm:h-6 sm:w-6 ${o ? KIND_STYLE[outpostKind(o)] : 'bg-gray-900 hover:bg-gray-800'} ${
+                    isSelected ? 'z-10 ring-2 ring-white' : ''
                   } ${x % 100 === 0 || y % 100 === 0 ? 'opacity-90' : ''}`}
                 >
                   {o && incomingTargets.has(o.id) && (
-                    <span className="absolute inset-0 animate-pulse rounded-sm ring-2 ring-amber-300" aria-label="Attack inbound" />
+                    <span className="absolute inset-0 animate-pulse rounded-sm ring-2 ring-yellow-300" aria-label="Attack inbound" />
                   )}
                 </button>
               );
             })
           )}
         </div>
-        <div className="flex flex-wrap gap-3 text-xs text-slate-400">
+        <div className="flex flex-wrap gap-2">
           {Object.entries(KIND_LABEL).map(([k, label]) => (
-            <span key={k} className="flex items-center gap-1">
-              <span className={`inline-block h-3 w-3 ${KIND_STYLE[k]}`} /> {label}
-            </span>
+            <Badge key={k} tone={KIND_TONE[k as keyof typeof KIND_TONE]} dot>
+              {label}
+            </Badge>
           ))}
         </div>
       </div>
 
-      <aside className="flex min-w-64 flex-1 flex-col gap-3">
-        {!selected && <p className="text-sm text-slate-500">Select an outpost on the grid.</p>}
+      <aside className="flex min-w-72 flex-1 flex-col gap-8">
+        {!selected && (
+          <Card title="Target">
+            <EmptyState>Select an outpost on the grid.</EmptyState>
+          </Card>
+        )}
         {selected && (
-          <div className="flex flex-col gap-2 rounded border border-slate-800 p-4">
-            <h2 className="text-lg font-semibold">{selected.name}</h2>
-            <p className="font-mono text-sm text-slate-400">
-              {selected.x}|{selected.y} · {selected.points} pts
-            </p>
-            <p className="text-sm">{KIND_LABEL[outpostKind(selected)]}</p>
-            {selected.owner_name && <p className="text-sm text-slate-400">Commander: {selected.owner_name}</p>}
-            {selected.bonus_type && BONUSES[selected.bonus_type] && (
-              <p className="text-sm text-violet-300">
-                {BONUSES[selected.bonus_type].name}: {BONUSES[selected.bonus_type].description}
-              </p>
-            )}
-            {selected.is_own ? (
-              <Link href={`/outpost/${selected.id}`} className="text-sm text-sky-400 hover:underline">
-                Open command view
-              </Link>
-            ) : (
-              <button
-                onClick={() => setDeployOpen(true)}
-                className="w-fit rounded bg-rose-700 px-3 py-1 text-sm font-medium text-white hover:bg-rose-600"
-              >
-                Deploy Mobile Infantry
-              </button>
-            )}
-          </div>
+          <Card
+            title={selected.name}
+            description={
+              <span className="font-mono">
+                {selected.x}|{selected.y} · {selected.points} pts
+              </span>
+            }
+            action={
+              <Badge tone={KIND_TONE[outpostKind(selected) as keyof typeof KIND_TONE]} dot>
+                {KIND_LABEL[outpostKind(selected)]}
+              </Badge>
+            }
+          >
+            <dl className="divide-y divide-white/5 text-sm">
+              {selected.owner_name && (
+                <div className="flex justify-between gap-x-4 py-2">
+                  <dt className="text-gray-400">Commander</dt>
+                  <dd className="text-white">{selected.owner_name}</dd>
+                </div>
+              )}
+              {selected.bonus_type && BONUSES[selected.bonus_type] && (
+                <div className="flex justify-between gap-x-4 py-2">
+                  <dt className="text-gray-400">{BONUSES[selected.bonus_type].name}</dt>
+                  <dd className="text-right text-purple-300">{BONUSES[selected.bonus_type].description}</dd>
+                </div>
+              )}
+            </dl>
+            <div className="mt-4">
+              {selected.is_own ? (
+                <Link href={`/outpost/${selected.id}`} className={cx(link, 'text-sm')}>
+                  Open command view <span aria-hidden="true">→</span>
+                </Link>
+              ) : (
+                <button onClick={() => setDeployOpen(true)} className={cx(btn.danger, btn.sm)}>
+                  Deploy Mobile Infantry
+                </button>
+              )}
+            </div>
+          </Card>
         )}
         <MovementsPanel movements={movements} />
       </aside>
@@ -189,23 +229,34 @@ function DeployModal({
   const travelMs = origin && slowest > 0 ? getTravelDurationMs(origin, target, slowest) : 0;
 
   return (
-    <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/80 p-4" onClick={onClose}>
       <form
         action={action}
         onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-md flex-col gap-3 rounded border border-slate-700 bg-slate-950 p-5"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deploy-title"
+        className="flex w-full max-w-lg flex-col gap-5 rounded-lg bg-gray-800 px-4 pt-5 pb-4 shadow-xl outline -outline-offset-1 outline-white/10 sm:p-6"
       >
-        <h2 className="text-lg font-semibold">
-          Deploy against {target.name} ({target.x}|{target.y})
-        </h2>
+        <div>
+          <h2 id="deploy-title" className="text-base font-semibold text-white">
+            Deploy against {target.name}
+          </h2>
+          <p className="mt-1 font-mono text-sm text-gray-400">
+            {target.x}|{target.y}
+          </p>
+        </div>
         <input type="hidden" name="targetId" value={target.id} />
-        <label className="flex flex-col gap-1 text-sm">
-          From
+        <div>
+          <label htmlFor="deploy-origin" className={labelCls}>
+            From
+          </label>
           <select
+            id="deploy-origin"
             name="originId"
             value={originId}
             onChange={(e) => setOriginId(e.target.value)}
-            className="rounded border border-slate-700 bg-slate-900 px-2 py-1"
+            className={cx(input, 'mt-2 *:bg-gray-800')}
           >
             {sorted.map((o) => (
               <option key={o.id} value={o.id}>
@@ -213,15 +264,15 @@ function DeployModal({
               </option>
             ))}
           </select>
-        </label>
+        </div>
         {UNIT_ORDER.map((key) => {
           const available = origin?.units[key] ?? 0;
           return (
-            <label key={key} className="flex items-center justify-between gap-2 text-sm">
-              <span>
-                {UNITS[key].name} <span className="text-slate-500">({available} available)</span>
+            <label key={key} className="flex items-center justify-between gap-3 text-sm">
+              <span className="text-white">
+                {UNITS[key].name} <span className="text-gray-400">({available} available)</span>
               </span>
-              <span className="flex items-center gap-2">
+              <span className="flex items-center rounded-md bg-white/5 pr-1.5 outline-1 -outline-offset-1 outline-white/10 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-indigo-500">
                 <input
                   name={`unit_${key}`}
                   type="number"
@@ -231,9 +282,13 @@ function DeployModal({
                   onChange={(e) =>
                     setCounts((c) => ({ ...c, [key]: Math.min(available, Math.max(0, Number(e.target.value) || 0)) }))
                   }
-                  className="w-24 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono"
+                  className="w-24 bg-transparent py-1.5 pl-3 font-mono text-white focus:outline-none sm:text-sm/6"
                 />
-                <button type="button" className="text-xs text-sky-400" onClick={() => setCounts((c) => ({ ...c, [key]: available }))}>
+                <button
+                  type="button"
+                  className="shrink-0 rounded-sm px-1.5 font-mono text-xs text-gray-400 inset-ring inset-ring-white/10 hover:text-white"
+                  onClick={() => setCounts((c) => ({ ...c, [key]: available }))}
+                >
                   all
                 </button>
               </span>
@@ -241,31 +296,28 @@ function DeployModal({
           );
         })}
         <ArrivalPreview travelMs={travelMs} />
-        {state.error && <p className="text-sm text-rose-400">{state.error}</p>}
+        {state.error && <Alert tone="error">{state.error}</Alert>}
         {state.ok && (
-          <div className="rounded border border-emerald-800 bg-emerald-950/40 p-3 text-sm">
-            <p className="text-emerald-300">{state.message}</p>
+          <div className="rounded-md bg-green-500/10 p-4 text-sm outline -outline-offset-1 outline-green-500/20">
+            <p className="font-medium text-green-300">{state.message}</p>
             {state.arrivesAt && (
               <p className="mt-1">
                 Time until attack:{' '}
-                <span className="text-lg text-amber-300">
+                <span className="text-lg text-yellow-300">
                   <Countdown key={state.arrivesAt} to={state.arrivesAt} refreshOnDone={false} doneLabel="Attack landed" />
                 </span>
-                <span className="block text-xs text-slate-400" suppressHydrationWarning>
+                <span className="block text-xs text-gray-400" suppressHydrationWarning>
                   Lands at {formatClock(new Date(state.arrivesAt))}
                 </span>
               </p>
             )}
           </div>
         )}
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded border border-slate-700 px-3 py-1 text-sm">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button type="button" onClick={onClose} className={cx(btn.secondary, btn.sm)}>
             Close
           </button>
-          <button
-            disabled={pending || slowest === 0}
-            className="rounded bg-rose-700 px-3 py-1 text-sm font-medium text-white hover:bg-rose-600 disabled:opacity-50"
-          >
+          <button disabled={pending || slowest === 0} className={cx(btn.danger, btn.sm)}>
             {pending ? 'Launching…' : 'Launch attack'}
           </button>
         </div>
@@ -287,43 +339,40 @@ function ArrivalPreview({ travelMs }: { travelMs: number }) {
   }, []);
 
   if (travelMs <= 0) {
-    return <p className="font-mono text-xs text-slate-400">Select troops to see the time until attack.</p>;
+    return <p className="font-mono text-xs text-gray-400">Select troops to see the time until attack.</p>;
   }
   return (
-    <p className="font-mono text-xs text-slate-400">
-      Time until attack: <span className="text-slate-200">{formatDuration(travelMs / 1000)}</span> · lands at{' '}
-      <span className="text-slate-200" suppressHydrationWarning>{formatClock(new Date(now + travelMs))}</span> if sent now
+    <p className="font-mono text-xs text-gray-400">
+      Time until attack: <span className="text-white">{formatDuration(travelMs / 1000)}</span> · lands at{' '}
+      <span className="text-white" suppressHydrationWarning>{formatClock(new Date(now + travelMs))}</span> if sent now
     </p>
   );
 }
 
 function MovementsPanel({ movements }: { movements: TroopMovement[] }) {
   return (
-    <section className="rounded border border-slate-800 p-4">
-      <h2 className="mb-2 text-sm font-semibold uppercase text-slate-400">Troop movements</h2>
-      {movements.length === 0 && <p className="text-sm text-slate-500">No troops in the field.</p>}
-      <ul className="flex flex-col gap-2 text-sm">
+    <Card title="Troop movements">
+      {movements.length === 0 && <EmptyState>No troops in the field.</EmptyState>}
+      <ul role="list" className="-my-2 divide-y divide-white/5 text-sm">
         {movements.map((m) => {
           const units = Object.entries(m.units)
             .filter(([, n]) => n > 0)
             .map(([k, n]) => `${n} ${UNITS[k]?.name ?? k}`)
             .join(', ');
           return (
-            <li key={m.id} className="flex items-start justify-between gap-3">
-              <span>
-                {m.kind === 'ARMY_ARRIVE' ? (
-                  <span className="text-rose-300">Attack</span>
-                ) : (
-                  <span className="text-emerald-300">Return</span>
-                )}{' '}
+            <li key={m.id} className="flex items-start justify-between gap-3 py-3">
+              <span className="text-gray-300">
+                <Badge tone={m.kind === 'ARMY_ARRIVE' ? 'red' : 'green'} dot>
+                  {m.kind === 'ARMY_ARRIVE' ? 'Attack' : 'Return'}
+                </Badge>{' '}
                 {m.kind === 'ARMY_ARRIVE' ? `${m.originName} → ` : ''}
                 {m.target ? `${m.target.name} (${m.target.x}|${m.target.y})` : 'unknown target'}
                 {m.kind === 'ARMY_RETURN' && ` → ${m.originName}`}
-                <span className="block text-xs text-slate-500">{units}</span>
+                <span className="mt-1 block text-xs text-gray-500">{units}</span>
               </span>
-              <span className="text-right">
+              <span className="shrink-0 text-right text-gray-300">
                 <Countdown to={m.executeAt} />
-                <span className="block text-xs text-slate-500" suppressHydrationWarning>
+                <span className="mt-1 block text-xs text-gray-500" suppressHydrationWarning>
                   {m.kind === 'ARMY_ARRIVE' ? 'until attack' : 'until home'}
                 </span>
               </span>
@@ -331,6 +380,6 @@ function MovementsPanel({ movements }: { movements: TroopMovement[] }) {
           );
         })}
       </ul>
-    </section>
+    </Card>
   );
 }

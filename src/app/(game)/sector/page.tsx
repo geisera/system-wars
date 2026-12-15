@@ -8,7 +8,7 @@ const RADIUS = 12; // 25x25 viewport
 
 export default function SectorPage({ searchParams }: PageProps<'/sector'>) {
   return (
-    <Suspense fallback={<p className="px-6 py-4 text-slate-500">Scanning sector…</p>}>
+    <Suspense fallback={<p className="mx-auto max-w-7xl px-4 py-8 text-sm/6 text-gray-500 sm:px-6 lg:px-8">Scanning sector…</p>}>
       <SectorView searchParams={searchParams} />
     </Suspense>
   );
