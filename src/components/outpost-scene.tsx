@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { BUILDINGS } from '@/game/config/entities';
-import { OUTPOST_SLOTS, OUTPOST_TERRAIN, badgeAnchor, spriteForLevel } from '@/game/config/outpost-layout';
+import { OUTPOST_SLOTS, OUTPOST_TERRAIN, badgeAnchor, slotRect, spriteForLevel } from '@/game/config/outpost-layout';
 import { cx } from '@/components/ui';
 
 interface OutpostSceneProps {
@@ -35,7 +35,7 @@ export function OutpostScene({ villageId, levels, queuedTarget }: OutpostScenePr
         const queued = queuedTarget[slot.buildingKey];
         const built = level > 0;
         const sprite = built ? spriteForLevel(slot, level) : null;
-        const { pad } = slot;
+        const pad = slotRect(slot, sprite);
 
         return (
           <Link
@@ -52,7 +52,7 @@ export function OutpostScene({ villageId, levels, queuedTarget }: OutpostScenePr
                 src={sprite.src}
                 alt=""
                 fill
-                sizes="25vw"
+                sizes="(min-width: 1280px) 320px, 25vw"
                 className="pointer-events-none object-contain drop-shadow-[0_6px_6px_rgba(0,0,0,0.45)]"
               />
             ) : built ? null : (
@@ -80,7 +80,7 @@ export function OutpostScene({ villageId, levels, queuedTarget }: OutpostScenePr
         const level = levels[slot.buildingKey] ?? 0;
         const queued = queuedTarget[slot.buildingKey];
         if (level === 0 && !queued) return null;
-        const anchor = badgeAnchor(slot);
+        const anchor = badgeAnchor(slot, level > 0 ? spriteForLevel(slot, level) : null);
         return (
           <span
             key={slot.buildingKey}

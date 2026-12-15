@@ -28,8 +28,13 @@ export interface PadRect {
 export interface FacilitySprite {
   /** Lowest facility level that shows this sprite. */
   minLevel: number;
-  /** Public path to the image, e.g. /outpost/sprites/command_bunker-1.png. */
+  /** Public path to a transparent PNG, e.g. /outpost/sprites/command_bunker-1.png. */
   src: string;
+  /**
+   * Where the image is drawn, % of terrain. Defaults to the pad. Tall buildings
+   * extend above their pad, so their box usually starts higher than the pad.
+   */
+  box?: PadRect;
 }
 
 export interface FacilitySlot {
@@ -46,7 +51,13 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
   {
     buildingKey: 'command_bunker',
     pad: { left: 38.3, top: 19.4, width: 21.0, height: 18.0 },
-    sprites: [],
+    sprites: [
+      {
+        minLevel: 1,
+        src: '/outpost/sprites/command_bunker-1.png',
+        box: { left: 38.2, top: 11.6, width: 21.4, height: 26.8 },
+      },
+    ],
   },
   {
     buildingKey: 'compute_array',
@@ -94,6 +105,13 @@ export function spriteForLevel(slot: FacilitySlot, level: number): FacilitySprit
   return best;
 }
 
-export function badgeAnchor(slot: FacilitySlot): { x: number; y: number } {
-  return slot.badge ?? { x: slot.pad.left + slot.pad.width / 2, y: slot.pad.top };
+/** Area a facility occupies on screen: its sprite box when art is shown, else its pad. */
+export function slotRect(slot: FacilitySlot, sprite: FacilitySprite | null): PadRect {
+  return sprite?.box ?? slot.pad;
+}
+
+export function badgeAnchor(slot: FacilitySlot, sprite: FacilitySprite | null = null): { x: number; y: number } {
+  if (slot.badge) return slot.badge;
+  const rect = slotRect(slot, sprite);
+  return { x: rect.left + rect.width / 2, y: rect.top };
 }
