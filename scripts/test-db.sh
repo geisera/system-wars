@@ -21,7 +21,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-run "$PGBIN/initdb" -D "$WORK/data" -U postgres --auth=trust >/dev/null
+run "$PGBIN/initdb" -D "$WORK/data" -U postgres --auth=trust -E UTF8 --locale=C.UTF-8 >/dev/null
 run "$PGBIN/pg_ctl" -D "$WORK/data" -o "-p $PORT -k $WORK -c listen_addresses=''" -l "$WORK/log" -w start >/dev/null
 
 PSQL=(run "$PGBIN/psql" -h "$WORK" -p "$PORT" -U postgres -d postgres -v ON_ERROR_STOP=1 -q -X)
