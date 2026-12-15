@@ -73,32 +73,68 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
   {
     buildingKey: 'hyperite_extractor',
     pad: { left: 54.4, top: 34.6, width: 17.0, height: 21.4 },
-    sprites: [],
+    sprites: [
+      {
+        minLevel: 1,
+        src: '/outpost/sprites/hyperite_extractor-1.png',
+        box: { left: 53.9, top: 32.18, width: 18, height: 23.82 },
+      },
+    ],
   },
   {
     buildingKey: 'duranium_foundry',
     pad: { left: 14.6, top: 53.8, width: 23.6, height: 19.4 },
-    sprites: [],
+    sprites: [
+      {
+        minLevel: 1,
+        src: '/outpost/sprites/duranium_foundry-1.png',
+        box: { left: 14.4, top: 45.91, width: 24, height: 27.49 },
+      },
+    ],
   },
   {
     buildingKey: 'storage_vault',
     pad: { left: 34.4, top: 46.4, width: 14.8, height: 12.6 },
-    sprites: [],
+    sprites: [
+      {
+        minLevel: 1,
+        src: '/outpost/sprites/storage_vault-1.png',
+        box: { left: 34.3, top: 40.94, width: 15, height: 18.26 },
+      },
+    ],
   },
   {
     buildingKey: 'habitation_module',
     pad: { left: 72.8, top: 38.6, width: 13.6, height: 22.6 },
-    sprites: [],
+    sprites: [
+      {
+        minLevel: 1,
+        src: '/outpost/sprites/habitation_module-1.png',
+        box: { left: 70.9, top: 38.66, width: 17, height: 19.84 },
+      },
+    ],
   },
   {
     buildingKey: 'infantry_garrison',
     pad: { left: 59.8, top: 59.0, width: 24.4, height: 20.2 },
-    sprites: [],
+    sprites: [
+      {
+        minLevel: 1,
+        src: '/outpost/sprites/infantry_garrison-1.png',
+        box: { left: 60.0, top: 49.39, width: 24, height: 30.11 },
+      },
+    ],
   },
   {
     buildingKey: 'perimeter_fortifications',
     pad: { left: 40.8, top: 64.2, width: 18.8, height: 20.8 },
-    sprites: [],
+    sprites: [
+      {
+        minLevel: 1,
+        src: '/outpost/sprites/perimeter_fortifications-1.png',
+        box: { left: 39.2, top: 68.27, width: 22, height: 16.53 },
+      },
+    ],
   },
 ];
 
