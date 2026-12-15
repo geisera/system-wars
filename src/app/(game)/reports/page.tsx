@@ -1,12 +1,16 @@
 import { Suspense } from 'react';
 import { ReportItem } from '@/components/report-item';
+import { card } from '@/components/ui';
 import { requireUser, type BattleReportRow } from '@/lib/game/queries';
 
 export default function ReportsPage() {
   return (
-    <div className="mx-auto w-full max-w-4xl px-6 py-6">
-      <h1 className="mb-4 text-2xl font-semibold">Battle &amp; raid reports</h1>
-      <Suspense fallback={<p className="text-slate-500">Decrypting reports…</p>}>
+    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="border-b border-white/10 pb-6">
+        <h1 className="text-2xl/7 font-bold text-white sm:text-3xl sm:tracking-tight">Battle &amp; raid reports</h1>
+        <p className="mt-2 text-sm/6 text-gray-400">Engagements involving your outposts, newest first.</p>
+      </div>
+      <Suspense fallback={<p className="mt-6 text-sm/6 text-gray-500">Decrypting reports…</p>}>
         <ReportList />
       </Suspense>
     </div>
@@ -23,10 +27,10 @@ async function ReportList() {
   if (error) throw new Error(error.message);
 
   const reports = (data ?? []) as BattleReportRow[];
-  if (reports.length === 0) return <p className="text-slate-500">No engagements yet.</p>;
+  if (reports.length === 0) return <p className="mt-6 text-sm/6 text-gray-500">No engagements yet.</p>;
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul role="list" className={`mt-6 divide-y divide-white/5 overflow-hidden ${card}`}>
       {reports.map((r) => (
         <ReportItem key={r.id} report={r} userId={user.id} />
       ))}

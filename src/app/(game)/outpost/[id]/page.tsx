@@ -5,6 +5,7 @@ import { OutpostHud } from '@/components/outpost-hud';
 import { Countdown } from '@/components/countdown';
 import { UpgradeButton } from '@/components/upgrade-button';
 import { RecruitForm } from '@/components/recruit-form';
+import { Badge, Card, EmptyState, btn, cx } from '@/components/ui';
 import { getOwnVillages, type GameEventRow } from '@/lib/game/queries';
 import {
   BUILDINGS,
@@ -30,7 +31,7 @@ import {
 
 export default function OutpostPage({ params }: PageProps<'/outpost/[id]'>) {
   return (
-    <Suspense fallback={<p className="px-6 py-4 text-slate-500">Loading outpost telemetry…</p>}>
+    <Suspense fallback={<p className="mx-auto max-w-7xl px-4 py-8 text-sm/6 text-gray-500 sm:px-6 lg:px-8">Loading outpost telemetry…</p>}>
       <OutpostView params={params} />
     </Suspense>
   );
@@ -98,197 +99,243 @@ async function OutpostView({ params }: { params: Promise<{ id: string }> }) {
         berthingCap={economy.berthingCap}
       />
 
-      <div className="mx-auto grid w-full max-w-6xl gap-6 px-6 py-6 lg:grid-cols-[2fr_1fr]">
-        <section className="flex flex-col gap-4">
-          <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <h1 className="text-2xl font-semibold">{village.name}</h1>
-            <span className="font-mono text-slate-400">
-              {village.x}|{village.y} {sectorName(village.x, village.y)}
-            </span>
-            <span className="font-mono text-slate-400">{village.points} pts</span>
-            {bonus && <span className="rounded bg-violet-900 px-2 py-0.5 text-xs text-violet-200">{bonus.name}: {bonus.description}</span>}
-            <Link href={`/sector?x=${village.x}&y=${village.y}`} className="text-sm text-sky-400 hover:underline">
-              View sector
-            </Link>
-          </header>
-
-          {villages.length > 1 && (
-            <div className="flex flex-wrap gap-2 text-sm">
-              {villages.map((v) => (
-                <Link key={v.id} href={`/outpost/${v.id}`}
-                  className={`rounded border px-2 py-1 ${v.id === id ? 'border-sky-500 text-sky-300' : 'border-slate-700 text-slate-400'}`}>
-                  {v.name} ({v.x}|{v.y})
-                </Link>
-              ))}
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
+          <div className="min-w-0">
+            <h1 className="text-2xl/7 font-bold text-white sm:truncate sm:text-3xl sm:tracking-tight">{village.name}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-400">
+              <span className="font-mono">
+                {village.x}|{village.y}
+              </span>
+              <span>{sectorName(village.x, village.y)}</span>
+              <span className="font-mono">{village.points.toLocaleString()} pts</span>
+              {bonus && (
+                <Badge tone="purple" dot>
+                  {bonus.name}: {bonus.description}
+                </Badge>
+              )}
             </div>
-          )}
+          </div>
+          <Link href={`/sector?x=${village.x}&y=${village.y}`} className={cx(btn.secondary, btn.sm)}>
+            View sector
+          </Link>
+        </header>
 
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs uppercase text-slate-500">
-              <tr>
-                <th className="py-2">Facility</th>
-                <th>Level</th>
-                <th>Next level cost</th>
-                <th>Time</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {BUILDING_ORDER.map((key) => {
-                const def = BUILDINGS[key];
-                const level = levels[key] ?? 0;
-                const target = Math.max(level, queuedTarget[key] ?? 0) + 1;
-                const maxed = target > def.maxLevel;
-                const reqsMet = meetsRequirements(key, levels);
-                const cost = maxed ? null : getBuildingUpgradeCost(key, target);
-                const duration = maxed
-                  ? 0
-                  : getBuildDurationSeconds(key, target, levels.command_bunker ?? 0, economy.buildSpeedMultiplier);
-                return (
-                  <tr key={key} className="border-t border-slate-800 align-top">
-                    <td className="py-2 pr-2">
-                      <div className="font-medium">{def.name}</div>
-                      <div className="text-xs text-slate-500">{def.description}</div>
-                      {!reqsMet && (
-                        <div className="text-xs text-amber-400">
-                          Requires{' '}
-                          {Object.entries(def.requirements ?? {})
-                            .map(([k, l]) => `${BUILDINGS[k].name} ${l}`)
-                            .join(', ')}
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-2 font-mono">
-                      {level}
-                      {queuedTarget[key] ? <span className="text-sky-400"> → {queuedTarget[key]}</span> : null}
-                    </td>
-                    <td className="py-2 font-mono text-xs">
-                      {cost
-                        ? RESOURCES.map((r) => (
-                            <div key={r}>
-                              {RESOURCE_LABELS[r]} {cost[r].toLocaleString()}
-                            </div>
-                          ))
-                        : 'Max level'}
-                    </td>
-                    <td className="py-2 font-mono text-xs">{maxed ? '—' : formatDuration(duration)}</td>
-                    <td className="py-2 text-right">
-                      <UpgradeButton
-                        villageId={village.id}
-                        buildingKey={key}
-                        label={level === 0 && !queuedTarget[key] ? 'Build' : `Upgrade to ${target}`}
-                        disabled={maxed || !reqsMet || buildQueueFull}
-                      />
-                    </td>
+        {villages.length > 1 && (
+          <nav aria-label="Outposts" className="mt-6 flex flex-wrap gap-2">
+            {villages.map((v) => (
+              <Link
+                key={v.id}
+                href={`/outpost/${v.id}`}
+                aria-current={v.id === id ? 'page' : undefined}
+                className={cx(
+                  v.id === id ? 'bg-white/10 text-white' : 'text-gray-400 hover:text-white',
+                  'rounded-md px-3 py-2 text-sm font-medium'
+                )}
+              >
+                {v.name} <span className="font-mono text-xs text-gray-500">({v.x}|{v.y})</span>
+              </Link>
+            ))}
+          </nav>
+        )}
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-[2fr_1fr]">
+          <Card
+            title="Facilities"
+            description={`Build queue ${buildEvents.length}/${WORLD_CONFIG.buildQueueLimit}${buildQueueFull ? ' · full' : ''}`}
+            bodyClassName="p-0 sm:p-0"
+          >
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-white/10">
+                <thead>
+                  <tr>
+                    <th scope="col" className="py-3.5 pr-3 pl-4 text-left text-sm font-semibold text-white sm:pl-6">
+                      Facility
+                    </th>
+                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-white">
+                      Level
+                    </th>
+                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-white">
+                      Next level cost
+                    </th>
+                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-white">
+                      Time
+                    </th>
+                    <th scope="col" className="py-3.5 pr-4 pl-3 sm:pr-6">
+                      <span className="sr-only">Upgrade</span>
+                    </th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </section>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {BUILDING_ORDER.map((key) => {
+                    const def = BUILDINGS[key];
+                    const level = levels[key] ?? 0;
+                    const target = Math.max(level, queuedTarget[key] ?? 0) + 1;
+                    const maxed = target > def.maxLevel;
+                    const reqsMet = meetsRequirements(key, levels);
+                    const cost = maxed ? null : getBuildingUpgradeCost(key, target);
+                    const duration = maxed
+                      ? 0
+                      : getBuildDurationSeconds(key, target, levels.command_bunker ?? 0, economy.buildSpeedMultiplier);
+                    return (
+                      <tr key={key} className="align-top">
+                        <td className="py-4 pr-3 pl-4 text-sm sm:pl-6">
+                          <div className="font-medium text-white">{def.name}</div>
+                          <div className="mt-1 text-gray-400">{def.description}</div>
+                          {!reqsMet && (
+                            <div className="mt-2">
+                              <Badge tone="yellow">
+                                Requires{' '}
+                                {Object.entries(def.requirements ?? {})
+                                  .map(([k, l]) => `${BUILDINGS[k].name} ${l}`)
+                                  .join(', ')}
+                              </Badge>
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-3 py-4 font-mono text-sm whitespace-nowrap text-gray-300">
+                          {level}
+                          {queuedTarget[key] ? <span className="text-indigo-400"> → {queuedTarget[key]}</span> : null}
+                        </td>
+                        <td className="px-3 py-4 font-mono text-xs/5 whitespace-nowrap text-gray-400">
+                          {cost
+                            ? RESOURCES.map((r) => (
+                                <div key={r}>
+                                  {RESOURCE_LABELS[r]} <span className="text-gray-300">{cost[r].toLocaleString()}</span>
+                                </div>
+                              ))
+                            : 'Max level'}
+                        </td>
+                        <td className="px-3 py-4 font-mono text-xs whitespace-nowrap text-gray-400">
+                          {maxed ? '—' : formatDuration(duration)}
+                        </td>
+                        <td className="py-4 pr-4 pl-3 text-right sm:pr-6">
+                          <UpgradeButton
+                            villageId={village.id}
+                            buildingKey={key}
+                            label={level === 0 && !queuedTarget[key] ? 'Build' : `Upgrade to ${target}`}
+                            disabled={maxed || !reqsMet || buildQueueFull}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
 
-        <aside className="flex flex-col gap-6">
-          <section>
-            <h2 className="mb-2 text-sm font-semibold uppercase text-slate-400">
-              Build queue ({buildEvents.length}/{WORLD_CONFIG.buildQueueLimit})
-            </h2>
-            {buildEvents.length === 0 && <p className="text-sm text-slate-500">Idle</p>}
-            <ul className="flex flex-col gap-1 text-sm">
-              {buildEvents.map((e) => (
-                <li key={e.id} className="flex justify-between gap-2">
-                  <span>
-                    {BUILDINGS[e.payload.building_key as string]?.name} → {String(e.payload.target_level)}
-                  </span>
-                  <Countdown to={e.execute_at} />
-                </li>
-              ))}
-            </ul>
-          </section>
+          <aside className="flex flex-col gap-8">
+            <Card title={`Build queue (${buildEvents.length}/${WORLD_CONFIG.buildQueueLimit})`}>
+              {buildEvents.length === 0 && <EmptyState>Idle</EmptyState>}
+              <ul role="list" className="-my-2 divide-y divide-white/5">
+                {buildEvents.map((e) => (
+                  <li key={e.id} className="flex items-center justify-between gap-x-4 py-3 text-sm">
+                    <span className="font-medium text-white">
+                      {BUILDINGS[e.payload.building_key as string]?.name}{' '}
+                      <span className="font-mono text-indigo-400">→ {String(e.payload.target_level)}</span>
+                    </span>
+                    <span className="text-gray-300">
+                      <Countdown to={e.execute_at} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
 
-          <section>
-            <h2 className="mb-2 text-sm font-semibold uppercase text-slate-400">Garrison</h2>
-            <ul className="mb-3 text-sm">
-              {UNIT_ORDER.map((key) => (
-                <li key={key} className="flex justify-between">
-                  <span>{UNITS[key].name}</span>
-                  <span className="font-mono">{units[key] ?? 0}</span>
-                </li>
-              ))}
-            </ul>
-            {UNIT_ORDER.map((key) => {
-              const unit = UNITS[key];
-              const facilityLevel = levels[unit.buildingKey] ?? 0;
-              if (facilityLevel < 1) {
-                return (
-                  <p key={key} className="text-xs text-slate-500">
-                    Build the {BUILDINGS[unit.buildingKey].name} to recruit {unit.name}.
-                  </p>
-                );
-              }
-              const maxByRes = Math.min(...RESOURCES.map((r) => Math.floor(village.resources[r] / unit.cost[r])));
-              const maxByPop = Math.floor((economy.berthingCap - berthingUsed) / unit.popCost);
-              return (
-                <RecruitForm
-                  key={key}
-                  villageId={village.id}
-                  unitKey={key}
-                  unitSeconds={getUnitTrainSeconds(key, facilityLevel, economy.recruitSpeedMultiplier)}
-                  maxAffordable={Math.max(0, Math.min(maxByRes, maxByPop))}
-                />
-              );
-            })}
-          </section>
-
-          {recruitEvents.length > 0 && (
-            <section>
-              <h2 className="mb-2 text-sm font-semibold uppercase text-slate-400">Recruitment</h2>
-              <ul className="flex flex-col gap-1 text-sm">
-                {recruitEvents.map((e) => {
-                  const remaining = Number(e.payload.remaining_count);
-                  const unitSeconds = Number(e.payload.unit_seconds);
-                  const finishAt = new Date(new Date(e.execute_at).getTime() + (remaining - 1) * unitSeconds * 1000);
+            <Card title="Garrison">
+              <dl className="divide-y divide-white/5">
+                {UNIT_ORDER.map((key) => (
+                  <div key={key} className="flex justify-between gap-x-4 py-2 text-sm">
+                    <dt className="text-gray-400">{UNITS[key].name}</dt>
+                    <dd className="font-mono font-medium text-white">{(units[key] ?? 0).toLocaleString()}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-4 border-t border-white/10 pt-4">
+                {UNIT_ORDER.map((key) => {
+                  const unit = UNITS[key];
+                  const facilityLevel = levels[unit.buildingKey] ?? 0;
+                  if (facilityLevel < 1) {
+                    return (
+                      <EmptyState key={key}>
+                        Build the {BUILDINGS[unit.buildingKey].name} to recruit {unit.name}.
+                      </EmptyState>
+                    );
+                  }
+                  const maxByRes = Math.min(...RESOURCES.map((r) => Math.floor(village.resources[r] / unit.cost[r])));
+                  const maxByPop = Math.floor((economy.berthingCap - berthingUsed) / unit.popCost);
                   return (
-                    <li key={e.id} className="flex flex-col">
-                      <span>
-                        {remaining} × {UNITS[e.payload.unit_key as string]?.name ?? 'unit'}
-                      </span>
-                      <span className="text-xs text-slate-400">
-                        next <Countdown to={e.execute_at} /> · all <Countdown to={finishAt.toISOString()} refreshOnDone={false} />
-                      </span>
+                    <RecruitForm
+                      key={key}
+                      villageId={village.id}
+                      unitKey={key}
+                      unitSeconds={getUnitTrainSeconds(key, facilityLevel, economy.recruitSpeedMultiplier)}
+                      maxAffordable={Math.max(0, Math.min(maxByRes, maxByPop))}
+                    />
+                  );
+                })}
+              </div>
+            </Card>
+
+            {recruitEvents.length > 0 && (
+              <Card title="Recruitment">
+                <ul role="list" className="-my-2 divide-y divide-white/5">
+                  {recruitEvents.map((e) => {
+                    const remaining = Number(e.payload.remaining_count);
+                    const unitSeconds = Number(e.payload.unit_seconds);
+                    const finishAt = new Date(new Date(e.execute_at).getTime() + (remaining - 1) * unitSeconds * 1000);
+                    return (
+                      <li key={e.id} className="flex flex-col gap-1 py-3 text-sm">
+                        <span className="font-medium text-white">
+                          {remaining} × {UNITS[e.payload.unit_key as string]?.name ?? 'unit'}
+                        </span>
+                        <span className="text-xs text-gray-400">
+                          next <Countdown to={e.execute_at} /> · all{' '}
+                          <Countdown to={finishAt.toISOString()} refreshOnDone={false} />
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Card>
+            )}
+
+            <Card title="Troop movements">
+              {marchEvents.length === 0 && <EmptyState>None</EmptyState>}
+              <ul role="list" className="-my-2 divide-y divide-white/5">
+                {marchEvents.map((e) => {
+                  const target = e.payload.target as { name: string; x: number; y: number } | undefined;
+                  const attacking = e.event_type === 'ARMY_ARRIVE';
+                  const unitsOut = Object.entries((e.payload.units as Record<string, number>) ?? {})
+                    .map(([k, n]) => `${n} ${UNITS[k]?.name ?? k}`)
+                    .join(', ');
+                  return (
+                    <li key={e.id} className="flex justify-between gap-x-4 py-3 text-sm">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-x-2">
+                          <Badge tone={attacking ? 'red' : 'green'} dot>
+                            {attacking ? 'Attack' : 'Return'}
+                          </Badge>
+                          <span className="truncate text-white">
+                            {target?.name} <span className="font-mono text-gray-400">({target?.x}|{target?.y})</span>
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-gray-500">{unitsOut}</p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <span className="text-gray-300">
+                          <Countdown to={e.execute_at} />
+                        </span>
+                        <p className="mt-1 text-xs text-gray-500">{attacking ? 'until attack' : 'until home'}</p>
+                      </div>
                     </li>
                   );
                 })}
               </ul>
-            </section>
-          )}
-
-          <section>
-            <h2 className="mb-2 text-sm font-semibold uppercase text-slate-400">Troop movements</h2>
-            {marchEvents.length === 0 && <p className="text-sm text-slate-500">None</p>}
-            <ul className="flex flex-col gap-1 text-sm">
-              {marchEvents.map((e) => {
-                const target = e.payload.target as { name: string; x: number; y: number } | undefined;
-                const unitsOut = Object.entries((e.payload.units as Record<string, number>) ?? {})
-                  .map(([k, n]) => `${n} ${UNITS[k]?.name ?? k}`)
-                  .join(', ');
-                return (
-                  <li key={e.id} className="flex justify-between gap-2">
-                    <span>
-                      {e.event_type === 'ARMY_ARRIVE' ? 'Attack →' : 'Returning from'} {target?.name} ({target?.x}|{target?.y})
-                      <span className="block text-xs text-slate-500">{unitsOut}</span>
-                    </span>
-                    <span className="text-right">
-                      <Countdown to={e.execute_at} />
-                      <span className="block text-xs text-slate-500">
-                        {e.event_type === 'ARMY_ARRIVE' ? 'until attack' : 'until home'}
-                      </span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        </aside>
+            </Card>
+          </aside>
+        </div>
       </div>
     </div>
   );

@@ -1,19 +1,26 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/game/queries';
+import { HeroBackdrop, card, eyebrow } from '@/components/ui';
 import { SpawnForm } from './spawn-form';
 
 export default function OnboardingPage() {
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center gap-6 px-6 py-16">
-      <h1 className="font-mono text-2xl tracking-widest text-sky-300">CHOOSE YOUR FRONTIER</h1>
-      <p className="text-slate-400">
-        New commanders land on the expanding rim around the core at 500|500. Pick a quadrant; two
-        neutral outposts will be charted within 4–8 fields of your landing zone.
-      </p>
-      <Suspense fallback={<p className="text-slate-500">Loading…</p>}>
-        <Gate />
-      </Suspense>
+    <main className="relative isolate flex flex-1 flex-col justify-center overflow-hidden px-6 py-16 lg:px-8">
+      <HeroBackdrop />
+      <div className="mx-auto w-full max-w-2xl">
+        <p className={eyebrow}>Deployment</p>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-pretty text-white sm:text-5xl">Choose your frontier</h1>
+        <p className="mt-6 text-lg/8 text-gray-400">
+          New commanders land on the expanding rim around the core at 500|500. Pick a quadrant; two neutral outposts will be
+          charted within 4–8 fields of your landing zone.
+        </p>
+        <div className={`mt-10 ${card} px-6 py-8 sm:px-8`}>
+          <Suspense fallback={<p className="text-sm/6 text-gray-500">Loading…</p>}>
+            <Gate />
+          </Suspense>
+        </div>
+      </div>
     </main>
   );
 }

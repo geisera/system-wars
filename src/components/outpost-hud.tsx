@@ -67,20 +67,33 @@ export function OutpostHud({
 
   const fmt = (n: number) => Math.floor(n).toLocaleString();
 
+  const stats = [
+    { name: 'Compute', value: liveResources.compute, cap: storageCap, rate: hourlyRates.compute, dot: 'bg-cyan-400' },
+    { name: 'Hyperite', value: liveResources.hyperite, cap: storageCap, rate: hourlyRates.hyperite, dot: 'bg-fuchsia-400' },
+    { name: 'Duranium', value: liveResources.duranium, cap: storageCap, rate: hourlyRates.duranium, dot: 'bg-amber-400' },
+    { name: 'Berthing', value: berthingUsed, cap: berthingCap, rate: null, dot: 'bg-emerald-400' },
+  ];
+
   return (
-    <div className="flex flex-wrap gap-6 border-b border-slate-800 bg-slate-950 px-6 py-3 font-mono text-sm">
-      <div title={`+${fmt(hourlyRates.compute)}/h`}>
-        <span className="text-sky-300">Compute</span> {fmt(liveResources.compute)} / {fmt(storageCap)}
-      </div>
-      <div title={`+${fmt(hourlyRates.hyperite)}/h`}>
-        <span className="text-fuchsia-300">Hyperite</span> {fmt(liveResources.hyperite)} / {fmt(storageCap)}
-      </div>
-      <div title={`+${fmt(hourlyRates.duranium)}/h`}>
-        <span className="text-amber-300">Duranium</span> {fmt(liveResources.duranium)} / {fmt(storageCap)}
-      </div>
-      <div>
-        <span className="text-emerald-300">Berthing</span> {fmt(berthingUsed)} / {fmt(berthingCap)}
-      </div>
-    </div>
+    <dl className="grid grid-cols-2 gap-px border-b border-white/10 bg-white/10 lg:grid-cols-4">
+      {stats.map((stat) => (
+        <div
+          key={stat.name}
+          className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 bg-gray-900 px-4 py-5 sm:px-6 xl:px-8"
+        >
+          <dt className="flex items-center gap-x-2 text-sm/6 font-medium text-gray-400">
+            <span aria-hidden="true" className={`size-2 rounded-full ${stat.dot}`} />
+            {stat.name}
+          </dt>
+          <dd className="text-xs font-medium text-gray-400">
+            {stat.rate !== null ? `+${fmt(stat.rate)}/h` : `${fmt(Math.max(0, stat.cap - stat.value))} free`}
+          </dd>
+          <dd className="w-full flex-none font-mono text-2xl/9 font-medium tracking-tight text-white tabular-nums">
+            {fmt(stat.value)}
+            <span className="text-sm font-normal text-gray-500"> / {fmt(stat.cap)}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

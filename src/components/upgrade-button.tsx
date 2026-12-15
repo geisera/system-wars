@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { queueFacilityUpgrade } from '@/app/actions/game-actions';
+import { btn, cx } from './ui';
 
 export function UpgradeButton({
   villageId,
@@ -27,11 +28,11 @@ export function UpgradeButton({
             setError(result.ok ? null : (result.error ?? 'Failed'));
           })
         }
-        className="rounded bg-sky-700 px-3 py-1 text-xs font-medium text-white hover:bg-sky-600 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
+        className={cx(btn.primary, btn.xs, 'whitespace-nowrap')}
       >
         {pending ? 'Queuing…' : label}
       </button>
-      {error && <span className="max-w-48 text-right text-xs text-rose-400">{error}</span>}
+      {error && <span className="max-w-48 text-right text-xs text-red-400">{error}</span>}
     </div>
   );
 }
