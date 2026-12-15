@@ -91,12 +91,12 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
   },
   {
     buildingKey: 'duranium_foundry',
-    pad: { left: 38.5, top: 58.0, width: 15.0, height: 13.5 },
+    pad: { left: 14.6, top: 53.8, width: 23.6, height: 19.4 },
     sprites: [
       {
         minLevel: 1,
         src: '/outpost/sprites/duranium_foundry-1.png',
-        box: { left: 37.25, top: 51.96, width: 17.5, height: 20.04 },
+        box: { left: 14.4, top: 45.91, width: 24, height: 27.49 },
       },
     ],
   },
@@ -124,12 +124,12 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
   },
   {
     buildingKey: 'infantry_garrison',
-    pad: { left: 60.5, top: 55.5, width: 17.0, height: 14.5 },
+    pad: { left: 59.8, top: 59.0, width: 24.4, height: 20.2 },
     sprites: [
       {
         minLevel: 1,
         src: '/outpost/sprites/infantry_garrison-1.png',
-        box: { left: 59.5, top: 46.16, width: 19, height: 23.84 },
+        box: { left: 60.0, top: 49.39, width: 24, height: 30.11 },
       },
     ],
   },
