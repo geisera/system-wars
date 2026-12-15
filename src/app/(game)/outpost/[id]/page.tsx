@@ -5,6 +5,7 @@ import { Countdown } from '@/components/countdown';
 import { UpgradeButton } from '@/components/upgrade-button';
 import { RecruitForm } from '@/components/recruit-form';
 import { RenameOutpost } from '@/components/rename-outpost';
+import { OutpostScene } from '@/components/outpost-scene';
 import { Badge, Card, EmptyState, btn, cx } from '@/components/ui';
 import { loadOutpost } from '@/lib/game/outpost';
 import {
@@ -103,6 +104,10 @@ async function OutpostView({ params }: { params: Promise<{ id: string }> }) {
             ))}
           </nav>
         )}
+
+        <div className="mt-8">
+          <OutpostScene villageId={village.id} levels={levels} queuedTarget={queuedTarget} />
+        </div>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[2fr_1fr]">
           <Card
