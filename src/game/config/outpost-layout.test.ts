@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BUILDING_ORDER } from './entities';
 import { OUTPOST_SLOTS, spriteForLevel, type FacilitySlot } from './outpost-layout';
@@ -14,6 +16,18 @@ describe('outpost layout', () => {
       expect(pad.top).toBeGreaterThanOrEqual(0);
       expect(pad.left + pad.width).toBeLessThanOrEqual(100);
       expect(pad.top + pad.height).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it('points every sprite at a file in public/ and keeps its box on the terrain', () => {
+    for (const slot of OUTPOST_SLOTS) {
+      for (const sprite of slot.sprites) {
+        expect(existsSync(join(process.cwd(), 'public', sprite.src)), sprite.src).toBe(true);
+        const box = sprite.box ?? slot.pad;
+        expect(box.left + box.width).toBeLessThanOrEqual(100);
+        expect(box.top + box.height).toBeLessThanOrEqual(100);
+        expect(Math.min(box.left, box.top)).toBeGreaterThanOrEqual(0);
+      }
     }
   });
 
