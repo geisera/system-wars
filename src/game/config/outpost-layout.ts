@@ -35,6 +35,14 @@ export interface FacilitySprite {
    * extend above their pad, so their box usually starts higher than the pad.
    */
   box?: PadRect;
+  /**
+   * Scene-wide art (e.g. a wall ringing the outpost). `src` is drawn over the whole
+   * terrain behind every facility and `frontSrc` over them, so near walls occlude
+   * buildings while far walls sit behind them. The pad stays the clickable area.
+   */
+  surround?: boolean;
+  /** Foreground half of a surround sprite. */
+  frontSrc?: string;
 }
 
 export interface FacilitySlot {
@@ -83,12 +91,12 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
   },
   {
     buildingKey: 'duranium_foundry',
-    pad: { left: 14.6, top: 53.8, width: 23.6, height: 19.4 },
+    pad: { left: 38.5, top: 58.0, width: 15.0, height: 13.5 },
     sprites: [
       {
         minLevel: 1,
         src: '/outpost/sprites/duranium_foundry-1.png',
-        box: { left: 14.4, top: 45.91, width: 24, height: 27.49 },
+        box: { left: 37.25, top: 51.96, width: 17.5, height: 20.04 },
       },
     ],
   },
@@ -116,23 +124,25 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
   },
   {
     buildingKey: 'infantry_garrison',
-    pad: { left: 59.8, top: 59.0, width: 24.4, height: 20.2 },
+    pad: { left: 60.5, top: 55.5, width: 17.0, height: 14.5 },
     sprites: [
       {
         minLevel: 1,
         src: '/outpost/sprites/infantry_garrison-1.png',
-        box: { left: 60.0, top: 49.39, width: 24, height: 30.11 },
+        box: { left: 59.5, top: 46.16, width: 19, height: 23.84 },
       },
     ],
   },
   {
     buildingKey: 'perimeter_fortifications',
-    pad: { left: 40.8, top: 64.2, width: 18.8, height: 20.8 },
+    // The wall rings the whole outpost; its pad is the south wall section.
+    pad: { left: 36.0, top: 74.0, width: 28.0, height: 19.0 },
     sprites: [
       {
         minLevel: 1,
-        src: '/outpost/sprites/perimeter_fortifications-1.png',
-        box: { left: 39.2, top: 68.27, width: 22, height: 16.53 },
+        src: '/outpost/sprites/perimeter_fortifications-1-back.png',
+        frontSrc: '/outpost/sprites/perimeter_fortifications-1-front.png',
+        surround: true,
       },
     ],
   },
@@ -149,7 +159,12 @@ export function spriteForLevel(slot: FacilitySlot, level: number): FacilitySprit
 
 /** Area a facility occupies on screen: its sprite box when art is shown, else its pad. */
 export function slotRect(slot: FacilitySlot, sprite: FacilitySprite | null): PadRect {
-  return sprite?.box ?? slot.pad;
+  return (sprite && !sprite.surround && sprite.box) || slot.pad;
+}
+
+/** Back-to-front paint order: slots whose footprint ends lower on screen draw later. */
+export function paintOrder<T extends { rect: PadRect }>(items: T[]): T[] {
+  return [...items].sort((a, b) => a.rect.top + a.rect.height - (b.rect.top + b.rect.height));
 }
 
 export function badgeAnchor(slot: FacilitySlot, sprite: FacilitySprite | null = null): { x: number; y: number } {
