@@ -1,12 +1,11 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { OutpostHud } from '@/components/outpost-hud';
 import { Countdown } from '@/components/countdown';
 import { UpgradeButton } from '@/components/upgrade-button';
 import { RecruitForm } from '@/components/recruit-form';
 import { Badge, Card, EmptyState, btn, cx } from '@/components/ui';
-import { getOwnVillages, type GameEventRow } from '@/lib/game/queries';
+import { loadOutpost } from '@/lib/game/outpost';
 import {
   BUILDINGS,
   BUILDING_ORDER,
@@ -20,10 +19,7 @@ import { BONUSES } from '@/game/config/bonuses';
 import {
   formatDuration,
   getBuildDurationSeconds,
-  getBuildingPopTotal,
   getBuildingUpgradeCost,
-  getLevels,
-  getOutpostEconomy,
   getUnitTrainSeconds,
   meetsRequirements,
   sectorName,
@@ -39,50 +35,18 @@ export default function OutpostPage({ params }: PageProps<'/outpost/[id]'>) {
 
 async function OutpostView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase, villages } = await getOwnVillages();
-  const village = villages.find((v) => v.id === id);
-  if (!village) notFound();
-
-  const [{ data: buildingRows }, { data: unitRows }, { data: eventRows }] = await Promise.all([
-    supabase.from('village_buildings').select('building_key, level').eq('village_id', id),
-    supabase.from('village_units').select('unit_key, count').eq('village_id', id),
-    supabase
-      .from('game_events')
-      .select('id, village_id, target_village_id, queue_type, event_type, payload, execute_at, created_at, status')
-      .eq('village_id', id)
-      .in('status', ['pending', 'processing'])
-      .order('execute_at', { ascending: true }),
-  ]);
-
-  const levels = getLevels(buildingRows);
-  const units: Record<string, number> = Object.fromEntries((unitRows ?? []).map((u) => [u.unit_key, u.count]));
-  const events = (eventRows ?? []) as GameEventRow[];
-  const economy = getOutpostEconomy(levels, village.bonus_type);
-
-  const buildEvents = events.filter((e) => e.queue_type === 'build');
-  const recruitEvents = events.filter((e) => e.event_type === 'RECRUIT_COMPLETE');
-  const marchEvents = events.filter((e) => e.queue_type === 'march');
-
-  const queuedTarget: Record<string, number> = {};
-  for (const e of buildEvents) {
-    const key = e.payload.building_key as string;
-    queuedTarget[key] = Math.max(queuedTarget[key] ?? 0, Number(e.payload.target_level));
-  }
-
-  // Berthing used mirrors fn_village_pop_used in Postgres.
-  let berthingUsed = 0;
-  for (const key of BUILDING_ORDER) {
-    berthingUsed += getBuildingPopTotal(key, Math.max(levels[key] ?? 0, queuedTarget[key] ?? 0));
-  }
-  for (const [key, count] of Object.entries(units)) berthingUsed += (UNITS[key]?.popCost ?? 0) * count;
-  for (const e of recruitEvents) {
-    berthingUsed += (UNITS[e.payload.unit_key as string]?.popCost ?? 1) * Number(e.payload.remaining_count);
-  }
-  for (const e of marchEvents) {
-    for (const [key, count] of Object.entries((e.payload.units as Record<string, number>) ?? {})) {
-      berthingUsed += (UNITS[key]?.popCost ?? 0) * count;
-    }
-  }
+  const {
+    village,
+    villages,
+    levels,
+    units,
+    economy,
+    buildEvents,
+    recruitEvents,
+    marchEvents,
+    queuedTarget,
+    berthingUsed,
+  } = await loadOutpost(id);
 
   const buildQueueFull = buildEvents.length >= WORLD_CONFIG.buildQueueLimit;
   const bonus = village.bonus_type ? BONUSES[village.bonus_type] : null;
@@ -180,7 +144,12 @@ async function OutpostView({ params }: { params: Promise<{ id: string }> }) {
                     return (
                       <tr key={key} className="align-top">
                         <td className="py-4 pr-3 pl-4 text-sm sm:pl-6">
-                          <div className="font-medium text-white">{def.name}</div>
+                          <Link
+                            href={`/outpost/${village.id}/facility/${key}`}
+                            className="font-medium text-white hover:text-indigo-300"
+                          >
+                            {def.name}
+                          </Link>
                           <div className="mt-1 text-gray-400">{def.description}</div>
                           {!reqsMet && (
                             <div className="mt-2">

@@ -39,6 +39,7 @@ export async function queueFacilityUpgrade(villageId: string, buildingKey: strin
 
   if (error) return { ok: false, error: error.message };
   revalidatePath(`/outpost/${villageId}`);
+  revalidatePath('/outpost/[id]/facility/[key]', 'page');
   return { ok: true, message: `${BUILDINGS[buildingKey].name} upgrade queued` };
 }
 
@@ -58,6 +59,7 @@ export async function recruitUnits(_prev: ActionState, formData: FormData): Prom
 
   if (error) return { ok: false, error: error.message };
   revalidatePath(`/outpost/${villageId}`);
+  revalidatePath('/outpost/[id]/facility/[key]', 'page');
   return { ok: true, message: `${count} × ${UNITS[unitKey].name} queued` };
 }
 
