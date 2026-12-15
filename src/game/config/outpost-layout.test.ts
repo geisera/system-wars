@@ -22,7 +22,9 @@ describe('outpost layout', () => {
   it('points every sprite at a file in public/ and keeps its box on the terrain', () => {
     for (const slot of OUTPOST_SLOTS) {
       for (const sprite of slot.sprites) {
-        expect(existsSync(join(process.cwd(), 'public', sprite.src)), sprite.src).toBe(true);
+        for (const src of [sprite.src, sprite.frontSrc].filter((x): x is string => !!x)) {
+          expect(existsSync(join(process.cwd(), 'public', src)), src).toBe(true);
+        }
         const box = sprite.box ?? slot.pad;
         expect(box.left + box.width).toBeLessThanOrEqual(100);
         expect(box.top + box.height).toBeLessThanOrEqual(100);

@@ -1,7 +1,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { BUILDINGS } from '@/game/config/entities';
-import { OUTPOST_SLOTS, OUTPOST_TERRAIN, badgeAnchor, slotRect, spriteForLevel } from '@/game/config/outpost-layout';
+import {
+  OUTPOST_SLOTS,
+  OUTPOST_TERRAIN,
+  badgeAnchor,
+  paintOrder,
+  slotRect,
+  spriteForLevel,
+  type FacilitySprite,
+} from '@/game/config/outpost-layout';
 import { cx } from '@/components/ui';
 
 interface OutpostSceneProps {
@@ -14,6 +22,15 @@ const pct = (n: number) => `${n}%`;
 
 /** Terrain base layer with one linked slot per facility pad, ready for level-tiered sprites. */
 export function OutpostScene({ villageId, levels, queuedTarget }: OutpostSceneProps) {
+  const slots = paintOrder(
+    OUTPOST_SLOTS.map((slot) => {
+      const level = levels[slot.buildingKey] ?? 0;
+      const sprite = level > 0 ? spriteForLevel(slot, level) : null;
+      return { slot, level, sprite, rect: slotRect(slot, sprite) };
+    })
+  );
+  const surrounds = slots.map((s) => s.sprite).filter((s): s is FacilitySprite => !!s?.surround);
+
   return (
     <div
       className="relative w-full overflow-hidden rounded-lg bg-gray-950 outline -outline-offset-1 outline-white/10"
@@ -28,14 +45,22 @@ export function OutpostScene({ villageId, levels, queuedTarget }: OutpostScenePr
         className="pointer-events-none object-cover select-none"
       />
 
-      {OUTPOST_SLOTS.map((slot) => {
+      {surrounds.map((s) => (
+        <Image
+          key={s.src}
+          src={s.src}
+          alt=""
+          fill
+          sizes="(min-width: 1280px) 1216px, 100vw"
+          className="pointer-events-none object-cover select-none"
+        />
+      ))}
+
+      {slots.map(({ slot, level, sprite, rect: pad }) => {
         const def = BUILDINGS[slot.buildingKey];
         if (!def) return null;
-        const level = levels[slot.buildingKey] ?? 0;
         const queued = queuedTarget[slot.buildingKey];
         const built = level > 0;
-        const sprite = built ? spriteForLevel(slot, level) : null;
-        const pad = slotRect(slot, sprite);
 
         return (
           <Link
@@ -47,7 +72,7 @@ export function OutpostScene({ villageId, levels, queuedTarget }: OutpostScenePr
             className="group absolute z-10 rounded-md focus-visible:outline-2 focus-visible:outline-indigo-400"
             style={{ left: pct(pad.left), top: pct(pad.top), width: pct(pad.width), height: pct(pad.height) }}
           >
-            {sprite ? (
+            {sprite?.surround ? null : sprite ? (
               <Image
                 src={sprite.src}
                 alt=""
@@ -73,6 +98,19 @@ export function OutpostScene({ villageId, levels, queuedTarget }: OutpostScenePr
           </Link>
         );
       })}
+
+      {surrounds.map((s) =>
+        s.frontSrc ? (
+          <Image
+            key={s.frontSrc}
+            src={s.frontSrc}
+            alt=""
+            fill
+            sizes="(min-width: 1280px) 1216px, 100vw"
+            className="pointer-events-none z-[11] object-cover select-none"
+          />
+        ) : null
+      )}
 
       {OUTPOST_SLOTS.map((slot) => {
         const def = BUILDINGS[slot.buildingKey];
