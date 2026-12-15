@@ -15,6 +15,8 @@ export interface ActionState {
   ok: boolean;
   error?: string;
   message?: string;
+  /** ISO timestamp the launched attack lands (launchAttack only). */
+  arrivesAt?: string;
 }
 
 async function authed() {
@@ -70,16 +72,23 @@ export async function launchAttack(_prev: ActionState, formData: FormData): Prom
   if (Object.keys(units).length === 0) return { ok: false, error: 'Select at least one unit' };
 
   const supabase = await authed();
-  const { error } = await supabase.rpc('launch_attack', {
+  const { data: eventId, error } = await supabase.rpc('launch_attack', {
     p_origin_id: originId,
     p_target_id: targetId,
     p_units: units,
   });
 
   if (error) return { ok: false, error: error.message };
+
+  const { data: event } = await supabase
+    .from('game_events')
+    .select('execute_at')
+    .eq('id', eventId as number)
+    .maybeSingle();
+
   revalidatePath('/sector');
   revalidatePath(`/outpost/${originId}`);
-  return { ok: true, message: 'Mobile Infantry deployed' };
+  return { ok: true, message: 'Mobile Infantry deployed', arrivesAt: event?.execute_at ?? undefined };
 }
 
 export async function spawnOutpost(_prev: ActionState, formData: FormData): Promise<ActionState> {
