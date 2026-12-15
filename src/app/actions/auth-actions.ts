@@ -1,0 +1,35 @@
+'use server';
+
+import { redirect } from 'next/navigation';
+import { createServerSupabase } from '@/lib/supabase/server';
+import type { ActionState } from './game-actions';
+
+function credentials(formData: FormData) {
+  return {
+    email: String(formData.get('email') ?? '').trim(),
+    password: String(formData.get('password') ?? ''),
+  };
+}
+
+export async function signIn(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.auth.signInWithPassword(credentials(formData));
+  if (error) return { ok: false, error: error.message };
+  redirect('/');
+}
+
+export async function signUp(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.auth.signUp(credentials(formData));
+  if (error) return { ok: false, error: error.message };
+  if (!data.session) {
+    return { ok: true, message: 'Check your inbox to confirm your account, then sign in.' };
+  }
+  redirect('/onboarding');
+}
+
+export async function signOut() {
+  const supabase = await createServerSupabase();
+  await supabase.auth.signOut();
+  redirect('/login');
+}

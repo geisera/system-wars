@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# allow the template
+!.env.example
+
+# supabase local state
+supabase/.temp
+supabase/.branches
