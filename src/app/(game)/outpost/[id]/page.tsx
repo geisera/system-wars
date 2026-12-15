@@ -277,7 +277,12 @@ async function OutpostView({ params }: { params: Promise<{ id: string }> }) {
                       {e.event_type === 'ARMY_ARRIVE' ? 'Attack →' : 'Returning from'} {target?.name} ({target?.x}|{target?.y})
                       <span className="block text-xs text-slate-500">{unitsOut}</span>
                     </span>
-                    <Countdown to={e.execute_at} />
+                    <span className="text-right">
+                      <Countdown to={e.execute_at} />
+                      <span className="block text-xs text-slate-500">
+                        {e.event_type === 'ARMY_ARRIVE' ? 'until attack' : 'until home'}
+                      </span>
+                    </span>
                   </li>
                 );
               })}

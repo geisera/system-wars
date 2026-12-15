@@ -5,7 +5,15 @@ import { useRouter } from 'next/navigation';
 import { formatDuration } from '@/game/math/formulas';
 
 /** Counts down to a server timestamp; refreshes the route shortly after it elapses. */
-export function Countdown({ to, refreshOnDone = true }: { to: string; refreshOnDone?: boolean }) {
+export function Countdown({
+  to,
+  refreshOnDone = true,
+  doneLabel = 'resolving…',
+}: {
+  to: string;
+  refreshOnDone?: boolean;
+  doneLabel?: string;
+}) {
   const router = useRouter();
   const target = new Date(to).getTime();
   const [now, setNow] = useState(() => Date.now());
@@ -28,7 +36,7 @@ export function Countdown({ to, refreshOnDone = true }: { to: string; refreshOnD
 
   return (
     <span className="font-mono tabular-nums" suppressHydrationWarning>
-      {remaining > 0 ? formatDuration(remaining) : 'resolving…'}
+      {remaining > 0 ? formatDuration(remaining) : doneLabel}
     </span>
   );
 }

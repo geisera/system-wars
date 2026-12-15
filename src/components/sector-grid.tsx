@@ -1,12 +1,23 @@
 'use client';
 
-import { useActionState, useMemo, useState } from 'react';
+import { useActionState, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { launchAttack, type ActionState } from '@/app/actions/game-actions';
 import { UNITS, UNIT_ORDER } from '@/game/config/entities';
 import { BONUSES } from '@/game/config/bonuses';
 import { formatDuration, getSlowestUnitSpeed, getTravelDurationMs, sectorName } from '@/game/math/formulas';
 import type { SectorOutpost } from '@/lib/game/queries';
+import { Countdown } from './countdown';
+
+export interface TroopMovement {
+  id: number;
+  kind: 'ARMY_ARRIVE' | 'ARMY_RETURN';
+  executeAt: string;
+  originName: string;
+  targetId: string | null;
+  target: { name: string; x: number; y: number } | null;
+  units: Record<string, number>;
+}
 
 interface Origin {
   id: string;
@@ -42,11 +53,13 @@ export function SectorGrid({
   radius,
   outposts,
   origins,
+  movements,
 }: {
   center: { x: number; y: number };
   radius: number;
   outposts: SectorOutpost[];
   origins: Origin[];
+  movements: TroopMovement[];
 }) {
   const [selected, setSelected] = useState<SectorOutpost | null>(null);
   const [deployOpen, setDeployOpen] = useState(false);
@@ -56,6 +69,11 @@ export function SectorGrid({
     for (const o of outposts) map.set(`${o.x}|${o.y}`, o);
     return map;
   }, [outposts]);
+
+  const incomingTargets = useMemo(
+    () => new Set(movements.filter((m) => m.kind === 'ARMY_ARRIVE' && m.targetId).map((m) => m.targetId as string)),
+    [movements]
+  );
 
   const xs = Array.from({ length: radius * 2 + 1 }, (_, i) => center.x - radius + i);
   const ys = Array.from({ length: radius * 2 + 1 }, (_, i) => center.y - radius + i);
@@ -90,10 +108,14 @@ export function SectorGrid({
                     setSelected(o ?? null);
                     setDeployOpen(false);
                   }}
-                  className={`h-5 w-5 sm:h-6 sm:w-6 ${o ? KIND_STYLE[outpostKind(o)] : 'bg-slate-950 hover:bg-slate-800'} ${
+                  className={`relative h-5 w-5 sm:h-6 sm:w-6 ${o ? KIND_STYLE[outpostKind(o)] : 'bg-slate-950 hover:bg-slate-800'} ${
                     isSelected ? 'ring-2 ring-white' : ''
                   } ${x % 100 === 0 || y % 100 === 0 ? 'opacity-90' : ''}`}
-                />
+                >
+                  {o && incomingTargets.has(o.id) && (
+                    <span className="absolute inset-0 animate-pulse rounded-sm ring-2 ring-amber-300" aria-label="Attack inbound" />
+                  )}
+                </button>
               );
             })
           )}
@@ -136,6 +158,7 @@ export function SectorGrid({
             )}
           </div>
         )}
+        <MovementsPanel movements={movements} />
       </aside>
 
       {deployOpen && selected && !selected.is_own && (
@@ -217,11 +240,24 @@ function DeployModal({
             </label>
           );
         })}
-        <p className="font-mono text-xs text-slate-400">
-          Travel time: {travelMs > 0 ? formatDuration(travelMs / 1000) : '—'}
-        </p>
+        <ArrivalPreview travelMs={travelMs} />
         {state.error && <p className="text-sm text-rose-400">{state.error}</p>}
-        {state.ok && <p className="text-sm text-emerald-400">{state.message}</p>}
+        {state.ok && (
+          <div className="rounded border border-emerald-800 bg-emerald-950/40 p-3 text-sm">
+            <p className="text-emerald-300">{state.message}</p>
+            {state.arrivesAt && (
+              <p className="mt-1">
+                Time until attack:{' '}
+                <span className="text-lg text-amber-300">
+                  <Countdown key={state.arrivesAt} to={state.arrivesAt} refreshOnDone={false} doneLabel="Attack landed" />
+                </span>
+                <span className="block text-xs text-slate-400" suppressHydrationWarning>
+                  Lands at {formatClock(new Date(state.arrivesAt))}
+                </span>
+              </p>
+            )}
+          </div>
+        )}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className="rounded border border-slate-700 px-3 py-1 text-sm">
             Close
@@ -235,5 +271,66 @@ function DeployModal({
         </div>
       </form>
     </div>
+  );
+}
+
+function formatClock(date: Date) {
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+/** Travel time plus a live "lands at" clock that advances while the dialog is open. */
+function ArrivalPreview({ travelMs }: { travelMs: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  if (travelMs <= 0) {
+    return <p className="font-mono text-xs text-slate-400">Select troops to see the time until attack.</p>;
+  }
+  return (
+    <p className="font-mono text-xs text-slate-400">
+      Time until attack: <span className="text-slate-200">{formatDuration(travelMs / 1000)}</span> · lands at{' '}
+      <span className="text-slate-200" suppressHydrationWarning>{formatClock(new Date(now + travelMs))}</span> if sent now
+    </p>
+  );
+}
+
+function MovementsPanel({ movements }: { movements: TroopMovement[] }) {
+  return (
+    <section className="rounded border border-slate-800 p-4">
+      <h2 className="mb-2 text-sm font-semibold uppercase text-slate-400">Troop movements</h2>
+      {movements.length === 0 && <p className="text-sm text-slate-500">No troops in the field.</p>}
+      <ul className="flex flex-col gap-2 text-sm">
+        {movements.map((m) => {
+          const units = Object.entries(m.units)
+            .filter(([, n]) => n > 0)
+            .map(([k, n]) => `${n} ${UNITS[k]?.name ?? k}`)
+            .join(', ');
+          return (
+            <li key={m.id} className="flex items-start justify-between gap-3">
+              <span>
+                {m.kind === 'ARMY_ARRIVE' ? (
+                  <span className="text-rose-300">Attack</span>
+                ) : (
+                  <span className="text-emerald-300">Return</span>
+                )}{' '}
+                {m.kind === 'ARMY_ARRIVE' ? `${m.originName} → ` : ''}
+                {m.target ? `${m.target.name} (${m.target.x}|${m.target.y})` : 'unknown target'}
+                {m.kind === 'ARMY_RETURN' && ` → ${m.originName}`}
+                <span className="block text-xs text-slate-500">{units}</span>
+              </span>
+              <span className="text-right">
+                <Countdown to={m.executeAt} />
+                <span className="block text-xs text-slate-500" suppressHydrationWarning>
+                  {m.kind === 'ARMY_ARRIVE' ? 'until attack' : 'until home'}
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
