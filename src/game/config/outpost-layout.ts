@@ -62,7 +62,13 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
   {
     buildingKey: 'compute_array',
     pad: { left: 17.2, top: 35.0, width: 19.2, height: 15.4 },
-    sprites: [],
+    sprites: [
+      {
+        minLevel: 1,
+        src: '/outpost/sprites/compute_array-1.png',
+        box: { left: 16.8, top: 25.0, width: 20.0, height: 25.75 },
+      },
+    ],
   },
   {
     buildingKey: 'hyperite_extractor',
