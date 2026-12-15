@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { BUILDINGS, UNITS } from '@/game/config/entities';
+import { normalizeOutpostName } from '@/game/config/naming';
 
 /**
  * Thin Server Actions. Every state change goes through a Postgres RPC, which
@@ -104,6 +105,23 @@ export async function spawnOutpost(_prev: ActionState, formData: FormData): Prom
   });
   if (error) return { ok: false, error: error.message };
   redirect(`/outpost/${data as string}`);
+}
+
+export async function renameOutpost(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const villageId = String(formData.get('villageId') ?? '');
+  const parsed = normalizeOutpostName(String(formData.get('name') ?? ''));
+  if (!parsed.ok) return { ok: false, error: parsed.error };
+
+  const supabase = await authed();
+  const { data, error } = await supabase.rpc('rename_village', {
+    p_village_id: villageId,
+    p_name: parsed.name,
+  });
+
+  if (error) return { ok: false, error: error.message };
+  revalidatePath('/outpost/[id]', 'layout');
+  revalidatePath('/sector');
+  return { ok: true, message: `Outpost renamed to ${(data as string) ?? parsed.name}` };
 }
 
 export async function markReportRead(reportId: string) {

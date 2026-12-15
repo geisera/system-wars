@@ -4,6 +4,7 @@ import { OutpostHud } from '@/components/outpost-hud';
 import { Countdown } from '@/components/countdown';
 import { UpgradeButton } from '@/components/upgrade-button';
 import { RecruitForm } from '@/components/recruit-form';
+import { RenameOutpost } from '@/components/rename-outpost';
 import { Badge, Card, EmptyState, btn, cx } from '@/components/ui';
 import { loadOutpost } from '@/lib/game/outpost';
 import {
@@ -65,8 +66,8 @@ async function OutpostView({ params }: { params: Promise<{ id: string }> }) {
 
       <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
-          <div className="min-w-0">
-            <h1 className="text-2xl/7 font-bold text-white sm:truncate sm:text-3xl sm:tracking-tight">{village.name}</h1>
+          <div className="min-w-0 flex-1">
+            <RenameOutpost villageId={village.id} name={village.name} />
             <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-400">
               <span className="font-mono">
                 {village.x}|{village.y}
