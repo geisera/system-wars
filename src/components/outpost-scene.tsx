@@ -11,6 +11,7 @@ import {
   type FacilitySprite,
 } from '@/game/config/outpost-layout';
 import { cx } from '@/components/ui';
+import { ScanningTurret } from '@/components/scanning-turret';
 
 interface OutpostSceneProps {
   villageId: string;
@@ -53,7 +54,11 @@ export function OutpostScene({ villageId, levels, queuedTarget }: OutpostScenePr
               className="pointer-events-none absolute"
               style={{ left: pct(r.left), top: pct(r.top), width: pct(r.width), height: pct(r.height) }}
             >
-              <Image src={s.src} alt="" fill unoptimized className="object-contain select-none" />
+              {s.frames ? (
+                <ScanningTurret sheet={s.frames.sheet} frameMs={s.frames.frameMs} holdFrames={s.frames.holdFrames} />
+              ) : (
+                <Image src={s.src} alt="" fill unoptimized className="object-contain select-none" />
+              )}
             </div>
           ))
         ) : (
