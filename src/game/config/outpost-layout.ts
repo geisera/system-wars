@@ -8,10 +8,10 @@
  */
 
 export const OUTPOST_TERRAIN = {
-  src: '/outpost/terrain-base-v2.png',
+  src: '/outpost/terrain-base-v3.png',
   width: 2560,
   height: 1600,
-  alt: 'Outpost terrain: canyon basin with concrete facility pads inside a perimeter wall',
+  alt: 'Outpost terrain: canyon basin with concrete facility pads',
 } as const;
 
 export interface PadRect {
