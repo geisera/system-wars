@@ -8,10 +8,10 @@
  */
 
 export const OUTPOST_TERRAIN = {
-  src: '/outpost/terrain-base.png',
+  src: '/outpost/terrain-base-v2.png',
   width: 2560,
   height: 1600,
-  alt: 'Outpost terrain: canyon basin with concrete facility pads',
+  alt: 'Outpost terrain: canyon basin with concrete facility pads inside a perimeter wall',
 } as const;
 
 export interface PadRect {
@@ -140,8 +140,8 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
     sprites: [
       {
         minLevel: 1,
-        src: '/outpost/sprites/perimeter_fortifications-1-back.png',
-        frontSrc: '/outpost/sprites/perimeter_fortifications-1-front.png',
+        src: '/outpost/sprites/perimeter_fortifications-1-towers-back.png',
+        frontSrc: '/outpost/sprites/perimeter_fortifications-1-towers-front.png',
         surround: true,
       },
     ],
