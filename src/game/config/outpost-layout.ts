@@ -140,8 +140,8 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
     sprites: [
       {
         minLevel: 1,
-        // Single layer: v5 turrets seated on the terrain's wall sockets.
-        src: '/outpost/sprites/perimeter_fortifications-1-v5-sockets.png',
+        // Single layer, art as supplied.
+        src: '/outpost/sprites/perimeter_fortifications-1-v4b.png',
         surround: true,
       },
     ],
