@@ -124,7 +124,7 @@ export function OutpostScene({ villageId, levels, queuedTarget }: OutpostScenePr
             key={slot.buildingKey}
             aria-hidden="true"
             className={cx(
-              'pointer-events-none absolute z-20 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-x-1 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold shadow-md ring-1 sm:text-xs',
+              'pointer-events-none absolute z-20 inline-flex items-center gap-x-1 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold shadow-md ring-1 sm:text-xs',
               level > 0 ? 'bg-emerald-500 text-emerald-950 ring-emerald-950/40' : 'bg-gray-900/85 text-gray-300 ring-white/20'
             )}
             style={{ left: pct(anchor.x), top: pct(anchor.y) }}

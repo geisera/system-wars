@@ -49,7 +49,7 @@ export interface FacilitySlot {
   buildingKey: string;
   /** Footprint of the pad on the terrain; sprites are fitted into this box. */
   pad: PadRect;
-  /** Badge anchor, % of terrain (defaults to the pad's top-center). */
+  /** Badge anchor (badge's top-left corner), % of terrain; defaults to the sprite's top-left. */
   badge?: { x: number; y: number };
   /** Level-tiered sprites, any order. Empty until art exists. */
   sprites: FacilitySprite[];
@@ -170,5 +170,5 @@ export function paintOrder<T extends { rect: PadRect }>(items: T[]): T[] {
 export function badgeAnchor(slot: FacilitySlot, sprite: FacilitySprite | null = null): { x: number; y: number } {
   if (slot.badge) return slot.badge;
   const rect = slotRect(slot, sprite);
-  return { x: rect.left + rect.width / 2, y: rect.top };
+  return { x: rect.left, y: rect.top };
 }
