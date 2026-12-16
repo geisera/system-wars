@@ -140,8 +140,8 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
     sprites: [
       {
         minLevel: 1,
-        src: '/outpost/sprites/perimeter_fortifications-1-v4-back.png',
-        frontSrc: '/outpost/sprites/perimeter_fortifications-1-v4-front.png',
+        src: '/outpost/sprites/perimeter_fortifications-1-v5-back.png',
+        frontSrc: '/outpost/sprites/perimeter_fortifications-1-v5-front.png',
         surround: true,
       },
     ],
