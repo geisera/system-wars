@@ -63,7 +63,7 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
       {
         minLevel: 1,
         src: '/outpost/sprites/command_bunker-1.png',
-        box: { left: 38.2, top: 11.6, width: 21.4, height: 26.8 },
+        box: { left: 40.34, top: 16.96, width: 17.12, height: 21.44 },
       },
     ],
   },
@@ -74,7 +74,7 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
       {
         minLevel: 1,
         src: '/outpost/sprites/compute_array-1.png',
-        box: { left: 16.8, top: 25.0, width: 20.0, height: 25.75 },
+        box: { left: 18.8, top: 30.15, width: 16.0, height: 20.6 },
       },
     ],
   },
@@ -85,7 +85,7 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
       {
         minLevel: 1,
         src: '/outpost/sprites/hyperite_extractor-1.png',
-        box: { left: 53.9, top: 32.18, width: 18, height: 23.82 },
+        box: { left: 55.7, top: 36.94, width: 14.4, height: 19.06 },
       },
     ],
   },
@@ -96,7 +96,7 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
       {
         minLevel: 1,
         src: '/outpost/sprites/duranium_foundry-1.png',
-        box: { left: 14.4, top: 45.91, width: 24, height: 27.49 },
+        box: { left: 16.8, top: 51.41, width: 19.2, height: 21.99 },
       },
     ],
   },
@@ -107,7 +107,7 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
       {
         minLevel: 1,
         src: '/outpost/sprites/storage_vault-1.png',
-        box: { left: 34.3, top: 40.94, width: 15, height: 18.26 },
+        box: { left: 35.8, top: 44.59, width: 12.0, height: 14.61 },
       },
     ],
   },
@@ -118,7 +118,7 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
       {
         minLevel: 1,
         src: '/outpost/sprites/habitation_module-1.png',
-        box: { left: 70.9, top: 38.66, width: 17, height: 19.84 },
+        box: { left: 72.6, top: 42.63, width: 13.6, height: 15.87 },
       },
     ],
   },
@@ -129,7 +129,7 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
       {
         minLevel: 1,
         src: '/outpost/sprites/infantry_garrison-1.png',
-        box: { left: 60.0, top: 49.39, width: 24, height: 30.11 },
+        box: { left: 62.4, top: 55.41, width: 19.2, height: 24.09 },
       },
     ],
   },
