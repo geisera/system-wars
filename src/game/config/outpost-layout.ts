@@ -48,6 +48,12 @@ export interface FacilitySprite {
    * instead of over the whole terrain. Used for animated turrets on their sockets.
    */
   instances?: PadRect[];
+  /**
+   * Frames of an animated `src` split into a horizontal sheet, so each instance can
+   * play them on its own random clock. `frameMs` is each frame's duration as supplied;
+   * `holdFrames` are the sweep ends where random pauses may be added.
+   */
+  frames?: { sheet: string; frameMs: number[]; holdFrames: number[] };
 }
 
 export interface FacilitySlot {
@@ -148,6 +154,11 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
         // Animated scanning turret (art as supplied), one per turret position.
         src: '/outpost/sprites/perimeter_fortifications-1-scanning-turret.webp',
         surround: true,
+        frames: {
+          sheet: '/outpost/sprites/perimeter_fortifications-1-scanning-turret-sheet.webp',
+          frameMs: [220, 110, 110, 110, 110, 130, 260, 130, 110, 110],
+          holdFrames: [0, 6],
+        },
         instances: [
           { left: 38.99, top: 9.61, width: 6.94, height: 11.11 },
           { left: 54.77, top: 9.61, width: 6.94, height: 11.11 },
