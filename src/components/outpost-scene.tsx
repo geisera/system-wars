@@ -45,16 +45,28 @@ export function OutpostScene({ villageId, levels, queuedTarget }: OutpostScenePr
         className="pointer-events-none object-cover select-none"
       />
 
-      {surrounds.map((s) => (
-        <Image
-          key={s.src}
-          src={s.src}
-          alt=""
-          fill
-          sizes="(min-width: 1280px) 1216px, 100vw"
-          className="pointer-events-none object-cover select-none"
-        />
-      ))}
+      {surrounds.map((s) =>
+        s.instances ? (
+          s.instances.map((r, i) => (
+            <div
+              key={`${s.src}-${i}`}
+              className="pointer-events-none absolute"
+              style={{ left: pct(r.left), top: pct(r.top), width: pct(r.width), height: pct(r.height) }}
+            >
+              <Image src={s.src} alt="" fill unoptimized className="object-contain select-none" />
+            </div>
+          ))
+        ) : (
+          <Image
+            key={s.src}
+            src={s.src}
+            alt=""
+            fill
+            sizes="(min-width: 1280px) 1216px, 100vw"
+            className="pointer-events-none object-cover select-none"
+          />
+        )
+      )}
 
       {slots.map(({ slot, level, sprite, rect: pad }) => {
         const def = BUILDINGS[slot.buildingKey];

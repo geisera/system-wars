@@ -25,10 +25,11 @@ describe('outpost layout', () => {
         for (const src of [sprite.src, sprite.frontSrc].filter((x): x is string => !!x)) {
           expect(existsSync(join(process.cwd(), 'public', src)), src).toBe(true);
         }
-        const box = sprite.box ?? slot.pad;
-        expect(box.left + box.width).toBeLessThanOrEqual(100);
-        expect(box.top + box.height).toBeLessThanOrEqual(100);
-        expect(Math.min(box.left, box.top)).toBeGreaterThanOrEqual(0);
+        for (const box of [sprite.box ?? slot.pad, ...(sprite.instances ?? [])]) {
+          expect(box.left + box.width).toBeLessThanOrEqual(100);
+          expect(box.top + box.height).toBeLessThanOrEqual(100);
+          expect(Math.min(box.left, box.top)).toBeGreaterThanOrEqual(0);
+        }
       }
     }
   });

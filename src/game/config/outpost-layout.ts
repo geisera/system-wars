@@ -43,6 +43,11 @@ export interface FacilitySprite {
   surround?: boolean;
   /** Foreground half of a surround sprite. */
   frontSrc?: string;
+  /**
+   * For a surround sprite: draw `src` once in each of these rects (% of terrain)
+   * instead of over the whole terrain. Used for animated turrets on their sockets.
+   */
+  instances?: PadRect[];
 }
 
 export interface FacilitySlot {
@@ -140,9 +145,19 @@ export const OUTPOST_SLOTS: FacilitySlot[] = [
     sprites: [
       {
         minLevel: 1,
-        // Single layer, art as supplied.
-        src: '/outpost/sprites/perimeter_fortifications-1-defense-turrets.png',
+        // Animated scanning turret (art as supplied), one per turret position.
+        src: '/outpost/sprites/perimeter_fortifications-1-scanning-turret.webp',
         surround: true,
+        instances: [
+          { left: 38.99, top: 9.61, width: 6.94, height: 11.11 },
+          { left: 54.77, top: 9.61, width: 6.94, height: 11.11 },
+          { left: 7.89, top: 34.59, width: 6.94, height: 11.11 },
+          { left: 85.81, top: 34.7, width: 6.94, height: 11.11 },
+          { left: 7.89, top: 54.59, width: 6.94, height: 11.11 },
+          { left: 85.87, top: 54.8, width: 6.94, height: 11.11 },
+          { left: 38.42, top: 79.53, width: 6.94, height: 11.11 },
+          { left: 55.4, top: 79.53, width: 6.94, height: 11.11 },
+        ],
       },
     ],
   },
